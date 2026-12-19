@@ -1,6 +1,7 @@
-# greenpt.com/honey/mac links to releases/latest/download/HoneyForMac.pkg,
+# greenpt.com/greenpt-code links to releases/latest/download/GreenPT-Code.pkg,
 # which needs an asset whose name never changes. Releases ship versioned
-# HoneyForMac-x.y.z.{pkg,dmg}, so copy them under stable names on publish.
+# GreenPT-Code-x.y.z.{pkg,dmg}, so copy them under stable names on publish.
+# HoneyForMac.{pkg,dmg} are the app's earlier names; published posts link to them.
 name: Attach stable-named installers
 
 on:
@@ -29,12 +30,14 @@ jobs:
           [ -n "$TAG" ] || TAG=$(gh release view --repo "$REPO" --json tagName --jq .tagName)
           for ext in pkg dmg; do
             asset=$(gh release view "$TAG" --repo "$REPO" --json assets \
-              --jq ".assets[].name | select(test(\"^HoneyForMac-.*\\\\.$ext\$\"))" | head -n1)
+              --jq ".assets[].name | select(test(\"^(GreenPT-Code|HoneyForMac)-.*\\\\.$ext\$\"))" | head -n1)
             if [ -z "$asset" ]; then
               echo "No versioned .$ext on $TAG, skipping."
               continue
             fi
             gh release download "$TAG" --repo "$REPO" --pattern "$asset" --dir . --clobber
-            mv "$asset" "HoneyForMac.$ext"
-            gh release upload "$TAG" "HoneyForMac.$ext" --repo "$REPO" --clobber
+            for name in GreenPT-Code HoneyForMac; do
+              cp "$asset" "$name.$ext"
+              gh release upload "$TAG" "$name.$ext" --repo "$REPO" --clobber
+            done
           done
